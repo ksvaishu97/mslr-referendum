@@ -54,3 +54,4 @@ CREATE TABLE votes (
     CONSTRAINT unique_vote_per_user
         UNIQUE (user_id, referendum_id)
 );
+SHOW TABLES;
