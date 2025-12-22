@@ -3,11 +3,16 @@ package com.mslr.service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.mslr.config.JwtUtil;
 import com.mslr.dto.RegisterRequest;
 import com.mslr.model.SccCode;
 import com.mslr.model.User;
 import com.mslr.repository.SccCodeRepository;
 import com.mslr.repository.UserRepository;
+
+import com.mslr.config.JwtUtil;
+import com.mslr.model.User;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 @Service
 public class AuthService {
@@ -17,7 +22,7 @@ public class AuthService {
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public AuthService(UserRepository userRepository,
-                       SccCodeRepository sccCodeRepository) {
+            SccCodeRepository sccCodeRepository) {
         this.userRepository = userRepository;
         this.sccCodeRepository = sccCodeRepository;
     }
@@ -47,5 +52,19 @@ public class AuthService {
 
         userRepository.save(user);
         sccCodeRepository.save(scc);
+    }
+
+    public String login(String email, String password) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
+        if (!encoder.matches(password, user.getPassword())) {
+            throw new RuntimeException("Invalid credentials");
+        }
+
+        return JwtUtil.generateToken(user.getEmail(), user.getRole());
     }
 }
